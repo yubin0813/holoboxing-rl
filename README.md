@@ -120,4 +120,4 @@ bash train/04_export.sh results/my-run/model_64.pt results/my-run.onnx --no-bpu
 
 本项目基于 Horizon Robotics 开源项目 [HoloMotion](https://github.com/HorizonRobotics/HoloMotion)（Apache License 2.0）及其 HoloMotion 资源/模型；本仓库不包含官方底模、资源包、训练数据或任何 checkpoint。底模 `HoloMotion_motion_tracking_model_v2.0.0` 采用 CC-BY-NC-SA-4.0 许可，请遵循上游许可与非商用限制。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-本仓库自研代码的许可证当前未指定；如需公开分发，请先补充 LICENSE 文件。
+本仓库自研代码采用 [Apache License 2.0](LICENSE) 许可。`overlay/` 与 `patches/` 中基于 HoloMotion 修改的部分同样遵循 Apache-2.0，原始版权与 NOTICE 一并保留在 [NOTICE](NOTICE) 中。

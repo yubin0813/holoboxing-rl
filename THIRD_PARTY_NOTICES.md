@@ -20,4 +20,5 @@
    - `horizonrobotics/holomotion:holoboxing-eval-v12-amd64`
    - 本仓库不包含镜像归档（约 3.65 GB）；`setup-docker.sh` 仅提供本机安装与导入说明。
 
-本仓库自研部分的版权归仓库作者所有，当前未附独立 LICENSE 文件；如需对外发布，请自行选择并补充许可证。
+本仓库自研部分（含 `overlay/`、`patches/` 中基于 HoloMotion 的改动）采用 Apache License 2.0，
+许可证全文见 [LICENSE](LICENSE)，上游版权与许可声明见 [NOTICE](NOTICE)。
