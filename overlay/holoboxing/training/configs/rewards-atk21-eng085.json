@@ -1,0 +1,58 @@
+{
+ "_comment": "基线 = rewards-atk19-left160.json（回退后的状态）。**本文件只改一个数**：engagement_reward.stand_off_m 1.05 → 0.85（实测命中瞬间 root 间距 P95≈0.85）。其余全部与 atk19 相同：alternating 5(空挥也算)、hand_balance 2、vel 1.5、strike 0.25、left 160。",
+ "action_rate_l2": -0.05,
+ "foot_slip_penalty": -0.05,
+ "joint_limit": 0.0,
+ "facing_reward": {
+  "weight": 0.2,
+  "sigma": 0.5
+ },
+ "vel_reward": {
+  "weight": 1.5,
+  "sigma": 0.25,
+  "tar_speed": 1.2
+ },
+ "strike_reward": 0.25,
+ "active_hit_shaping_reward": {
+  "weight": 1.5,
+  "sigma": 1.0,
+  "vel_threshold": 0.8
+ },
+ "terminate_reward": {
+  "weight": 3000.0,
+  "minimum_height": 0.3
+ },
+ "energy_saving_penalty": -1e-05,
+ "offensive_hit_reward_punch": 150.0,
+ "impulse_hit_reward": {
+  "weight": 150.0,
+  "threshold_ns": 5.0
+ },
+ "engagement_reward": {
+  "weight": 1.2,
+  "stand_off_m": 0.85,
+  "sigma_m": 0.3
+ },
+ "defensive_hit_penalty_punch": -1.0,
+ "complete_punch_reward": {
+  "weight": 0.8,
+  "min_dist": 0.5,
+  "max_dist": 1.0,
+  "scale": 0.05
+ },
+ "alternating_punch_reward": 5.0,
+ "hand_balance_reward": 2.0,
+ "stall_penalty": 0.0,
+ "score_diff": 0.0,
+ "diag_left": 1.0,
+ "diag_right": 0.0,
+ "diag_l_start": 0.0,
+ "diag_r_start": 0.0,
+ "left_hand_shaping": {
+  "weight": 160.0,
+  "threshold_ns": 5.0,
+  "min_impulse_ns": 5.0,
+  "vel_threshold": 0.5
+ },
+ "left_contact_diag": 0.1
+}

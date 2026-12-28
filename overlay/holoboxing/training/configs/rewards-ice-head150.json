@@ -1,0 +1,41 @@
+{
+ "_comment": "ice 血统 + 头部奖励，head_hit 150（与躯干 impulse 同档）。基线 = rewards-official-stall-impulse.json；terminate 3000@0.30 对齐比赛摔倒判定。engagement/score_diff/alternating/hand_balance/diag_* 显式 0。",
+ "action_rate_l2": -0.05,
+ "foot_slip_penalty": -0.05,
+ "facing_reward": 1.2,
+ "vel_reward": {
+  "weight": 0.5,
+  "tar_speed": 0.5
+ },
+ "strike_reward": 0.3,
+ "active_hit_shaping_reward": {
+  "weight": 1.5,
+  "sigma": 1.0
+ },
+ "terminate_reward": {
+  "weight": 3000.0,
+  "minimum_height": 0.3
+ },
+ "energy_saving_penalty": -1e-05,
+ "offensive_hit_reward_punch": 100.0,
+ "impulse_hit_reward": 150.0,
+ "defensive_hit_penalty_punch": -8.0,
+ "complete_punch_reward": {
+  "weight": 0.05,
+  "min_dist": 0.5,
+  "max_dist": 1.0,
+  "scale": 0.04
+ },
+ "stall_penalty": 1.0,
+ "head_hit": 150.0,
+ "diag_head": 1.0,
+ "engagement_reward": 0.0,
+ "score_diff": 0.0,
+ "alternating_punch_reward": 0.0,
+ "hand_balance_reward": 0.0,
+ "joint_limit": 0.0,
+ "diag_left": 0.0,
+ "diag_right": 0.0,
+ "diag_l_start": 0.0,
+ "diag_r_start": 0.0
+}

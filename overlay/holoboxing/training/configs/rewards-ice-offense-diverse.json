@@ -1,0 +1,120 @@
+{
+  "action_rate_l2": -0.02,
+  "foot_slip_penalty": -0.05,
+  "joint_limit": 0.0,
+  "facing_reward": {
+    "weight": 1.2,
+    "sigma": 0.5
+  },
+  "vel_reward": 0.0,
+  "strike_reward": 0.0,
+  "active_hit_shaping_reward": {
+    "weight": 4.0,
+    "sigma": 0.2,
+    "vel_threshold": 0.8
+  },
+  "terminate_reward": {
+    "weight": 6000.0,
+    "minimum_height": 0.3,
+    "opponent_bonus_scale": 0.0
+  },
+  "energy_saving_penalty": -1e-05,
+  "offensive_hit_reward_punch": 0.0,
+  "impulse_hit_reward": 0.0,
+  "left_hand_shaping": {
+    "weight": 0.0,
+    "threshold_ns": 5.0,
+    "vel_threshold": 0.5,
+    "min_impulse_ns": 5.0
+  },
+  "left_contact_diag": 0.1,
+  "pelvis_hit_diag": 0.1,
+  "left_hook_shaping": 0.0,
+  "left_hook_hit": 0.0,
+  "engagement_reward": {
+    "weight": 1.2,
+    "stand_off_m": 0.50,
+    "sigma_m": 0.25
+  },
+  "flank_reward": 0.0,
+  "pelvis_height_reward": {
+    "weight": 1.0,
+    "target_height_m": 0.45,
+    "sigma_m": 0.05,
+    "soft_floor_m": 0.40,
+    "floor_penalty_coef": 2.0
+  },
+  "defensive_hit_penalty_punch": 0.0,
+  "block_reward": 0.1,
+  "complete_punch_reward": {
+    "weight": 0.2,
+    "v_start_thresh": 0.4,
+    "retract_ratio": 0.15,
+    "min_dist": 0.4,
+    "max_dist": 1.0,
+    "scale": 0.05
+  },
+  "punch_trajectory_diversity_reward": {
+    "weight": 0.8,
+    "min_diff_m": 0.15,
+    "temperature": 20.0,
+    "bonus": 1.0
+  },
+  "range_adaptive_reach_reward": {
+    "weight": 0.5,
+    "target_body_name": "torso_link",
+    "close_dist": 0.45,
+    "far_dist": 0.75,
+    "reach_short": 0.30,
+    "reach_long": 0.55,
+    "sigma": 0.08,
+    "v_thresh": 0.75,
+    "v_gate_temp": 8.0,
+    "min_dist": 0.30,
+    "min_dist_temp": 0.05,
+    "max_dist": 0.75,
+    "max_dist_temp": 0.02
+  },
+  "alternating_punch_reward": {
+    "weight": 3.0,
+    "require_hit": true
+  },
+  "combo_reward": {
+    "weight": 150.0,
+    "full_dt_s": 0.3,
+    "window_s": 0.5,
+    "floor_ratio": 0.2
+  },
+  "hand_balance_reward": 0.0,
+  "stall_penalty": 0.0,
+  "diag_left": 0.1,
+  "diag_l_start": 0.1,
+  "diag_r_start": 0.1,
+  "diag_right": 0.1,
+  "head_hit": 0.0,
+  "diag_head": 0.0,
+  "score_diff": 0.0,
+  "advance_reward": {
+    "weight": 1.0,
+    "tar_speed": 0.8,
+    "max_dist": 1.3
+  },
+  "approach_speed_reward": {
+    "weight": 2.5,
+    "far_dist": 1.5,
+    "close_dist": 0.35,
+    "far_speed": 1.5,
+    "close_speed": 0.3,
+    "sigma": 0.30
+  },
+  "right_hand_shaping": {
+    "weight": 0.0,
+    "threshold_ns": 5.0,
+    "vel_threshold": 0.5,
+    "min_impulse_ns": 5.0
+  },
+  "referee_score_reward": 300.0,
+  "referee_impulse_shaping": 30.0,
+  "referee_defense_penalty": 0.0,
+  "_comment": "ice-offense-diverse（2026-12-02）：在 ice1-v30 基础上 (1) 新增 punch_trajectory_diversity_reward，落点与上一拳差异>0.15m 才给分，打破固定直拳套路；(2) combo window_s 1.0→0.5、full_dt_s 0.5→0.3，鼓励更快连击；(3) 缩短出拳距离：engagement stand_off 0.7→0.5、complete_punch min_dist 0.5→0.4、开启 range_adaptive_reach（min_dist 0.3/max 0.75）、approach_speed close_dist 0.5→0.35；(4) referee_defense_penalty 保持 -100。(5) block_reward 从注册默认 1.0 显式降到 0.1：保留少量防御提醒以免学进攻时忘记格挡，但不再让防御姿势塑形压过出拳梯度（v1 跑至 iter48 时 block_reward 占总奖励约 37%，锁住了从 v4 继承的防御姿态，complete_punch 仅 0.00018）。ko_setup_reward 保持注册默认 0.8（纯进攻：上钩/终结/bodyhook 命中加成）。目标：高频、多样、贴脸出拳。(6) 2026-12-02 B2 调整：v1 在 iter~170 opponent 池轮换后灾难性遗忘（approach_speed/engagement/complete_punch 同时归零，policy 退化为面朝对手站桩），根因是 advance_reward=0 无前进正反馈锚 + referee_defense_penalty=-100 被打扣分诱导缩着不动。修复：advance_reward 0→1.0（线性 ramp，v=0 梯度最强，专治后退）、approach_speed weight 1.5→2.5 + far_speed 1.2→1.5（加大远距离前冲拉力）、referee_defense_penalty -100→0（消除被打缩着的负反馈）。配套训练命令把 OPPONENT_REFRESH 从 170 改到 256（静态池更久，先学稳前冲出拳再换对手）。alternating_punch require_hit 暂保持 true。"
+}

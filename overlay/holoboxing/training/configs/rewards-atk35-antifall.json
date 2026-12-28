@@ -1,0 +1,65 @@
+{
+  "_comment": "atk35 抗摔/抗KO 专用：陪练 = ice1-2hand（贴脸黏打、靠摔定胜负）+ atk4。相对默认只改三处：① terminate 权重 6000→30000（自摔 -600，约等于 200 拳，逼它保平衡）；② opponent_bonus_scale 0.5→0（对手自己倒不给钱，防 reward hacking：避免模型学会「等它自爆」）；③ defensive -150→-30（ice1-2hand 接触又多又轻，-150 会逼成逃跑）。stall=1.0 防止学会「只站着不挨打也不打人」。全表 30 项。",
+  "action_rate_l2": -0.05,
+  "foot_slip_penalty": -0.05,
+  "joint_limit": 0.0,
+  "facing_reward": {
+    "weight": 0.2,
+    "sigma": 0.5
+  },
+  "vel_reward": {
+    "weight": 1.5,
+    "sigma": 0.25,
+    "tar_speed": 1.2
+  },
+  "strike_reward": 0.25,
+  "active_hit_shaping_reward": {
+    "weight": 1.5,
+    "sigma": 1.0,
+    "vel_threshold": 0.8
+  },
+  "terminate_reward": {
+    "weight": 30000.0,
+    "minimum_height": 0.3,
+    "opponent_bonus_scale": 0.0
+  },
+  "energy_saving_penalty": -1e-05,
+  "offensive_hit_reward_punch": 150.0,
+  "impulse_hit_reward": {
+    "weight": 150.0,
+    "threshold_ns": 5.0
+  },
+  "left_hand_shaping": 0.0,
+  "left_contact_diag": 0.1,
+  "pelvis_hit_diag": 0.1,
+  "left_hook_shaping": 0.0,
+  "left_hook_hit": 0.0,
+  "engagement_reward": {
+    "weight": 1.2,
+    "stand_off_m": 1.05,
+    "sigma_m": 0.3
+  },
+  "defensive_hit_penalty_punch": -30.0,
+  "complete_punch_reward": {
+    "weight": 0.8,
+    "min_dist": 0.5,
+    "max_dist": 1.0,
+    "scale": 0.05
+  },
+  "alternating_punch_reward": 5.0,
+  "combo_reward": {
+    "weight": 150.0,
+    "full_dt_s": 0.5,
+    "window_s": 1.0,
+    "floor_ratio": 0.2
+  },
+  "hand_balance_reward": 2.0,
+  "stall_penalty": 1.0,
+  "diag_left": 0.1,
+  "diag_l_start": 0.1,
+  "diag_r_start": 0.1,
+  "diag_right": 0.1,
+  "head_hit": 0.0,
+  "diag_head": 0.0,
+  "score_diff": 0.0
+}

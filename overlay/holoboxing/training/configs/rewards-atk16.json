@@ -1,0 +1,53 @@
+{
+ "_comment": "atk14 原样。只加两项：head_hit 权重 0（纯诊断，不加价；打头仍按躯干 150 档计酬） + diag_head 1.0（记录头部冲量过 5 N·s 的次数，每次约 +0.02 奖励）",
+ "action_rate_l2": -0.05,
+ "foot_slip_penalty": -0.05,
+ "joint_limit": 0.0,
+ "facing_reward": {
+  "weight": 0.2,
+  "sigma": 0.5
+ },
+ "vel_reward": {
+  "weight": 1.5,
+  "sigma": 0.25,
+  "tar_speed": 1.2
+ },
+ "strike_reward": 0.25,
+ "active_hit_shaping_reward": {
+  "weight": 1.5,
+  "sigma": 1.0,
+  "vel_threshold": 0.8
+ },
+ "terminate_reward": {
+  "weight": 3000.0,
+  "minimum_height": 0.3
+ },
+ "energy_saving_penalty": -1e-05,
+ "offensive_hit_reward_punch": 150.0,
+ "impulse_hit_reward": {
+  "weight": 150.0,
+  "threshold_ns": 5.0
+ },
+ "engagement_reward": {
+  "weight": 1.2,
+  "stand_off_m": 1.05,
+  "sigma_m": 0.3
+ },
+ "defensive_hit_penalty_punch": -1.0,
+ "complete_punch_reward": {
+  "weight": 0.8,
+  "min_dist": 0.5,
+  "max_dist": 1.0,
+  "scale": 0.05
+ },
+ "alternating_punch_reward": 5.0,
+ "hand_balance_reward": 2.0,
+ "stall_penalty": 0.0,
+ "score_diff": 0.0,
+ "diag_left": 0.0,
+ "diag_right": 0.0,
+ "diag_l_start": 0.0,
+ "diag_r_start": 0.0,
+ "head_hit": 0.0,
+ "diag_head": 1.0
+}

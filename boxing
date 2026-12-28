@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# HoloBoxing 一站式命令
+#   安装到 PATH:  ln -sf ~/robot_boxing/boxing ~/.local/bin/boxing
+set -uo pipefail
+
+ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
+REPO=$ROOT/HoloMotion
+RUN=$REPO/holoboxing/run.sh
+IMAGE=${HOLOBOXING_IMAGE:-horizonrobotics/holomotion:holoboxing-eval-v12-amd64}
+TS=$(date +%m%d-%H%M%S)
+
+c_b=$'\033[1m'; c_g=$'\033[32m'; c_y=$'\033[33m'; c_r=$'\033[31m'; c_0=$'\033[0m'
+say() { printf '%s\n' "${c_b}$*${c_0}"; }
+die() { printf '%s\n' "${c_r}错误: $*${c_0}" >&2; exit 1; }
+
+usage() {
+cat <<EOF
+${c_b}HoloBoxing 命令${c_0}
+
+  boxing watch                      打开最新一次对战的回放（最常用）
+  boxing view <replay.hdf5> [--port]打开指定回放
+  boxing validate <model.onnx>      检查格式/接口（云端同款检查）
+  boxing bench <model.onnx>         检查 + 完整推理链时延（≤10ms 考核项）
+  boxing match <red.onnx> [blue]    跑一场对战，输出到新目录
+  boxing summary [results/xxx] [--all]  汇总训练指标（--all 看全部 38 项）
+  boxing versions                   所有版本 + 所有对战的汇总表
+  boxing train <prepare|prior|rl|export> [环境变量...]
+
+示例:
+  boxing watch
+  boxing match results/boxing.onnx
+  NUM_ENVS=64 UPDATES=128 OUT=results/run3 boxing train rl
+
+镜像: $IMAGE
+EOF
+}
+
+need_docker() {
+  command -v docker >/dev/null || die "没有 docker。先 newgrp docker 或重开终端"
+  docker image inspect "$IMAGE" >/dev/null 2>&1 || die "镜像不可用: $IMAGE"
+}
+
+free_port() {
+  local p=${1:-8080} i
+  for i in $(seq 0 30); do
+    ss -lnt 2>/dev/null | grep -q ": $p \|:$p " || { echo "$p"; return; }
+    p=$((p+1))
+  done
+  echo "${1:-8080}"
+}
+
+latest_replay() {
+  find "$REPO/results" -name 'replay.hdf5' -printf '%T@ %p\n' 2>/dev/null \
+    | sort -rn | head -1 | cut -d' ' -f2-
+}
+
+cmd=${1:-help}; shift || true
+
+case "$cmd" in
+  help|-h|--help) usage; exit 0 ;;
+
+  view|watch)
+    if [ "$cmd" = watch ]; then
+      f=$(latest_replay); [ -n "$f" ] || die "results 里还没有 replay.hdf5"
+    else
+      f=${1:?用法: boxing view <replay.hdf5>}; shift || true
+    fi
+    [ -f "$f" ] || die "找不到回放文件: $f"
+    f=$(realpath -e -- "$f")
+    port=8080; extra=()
+    while [ $# -gt 0 ]; do
+      case "$1" in --port) port=$2; shift 2;; *) extra+=("$1"); shift;; esac
+    done
+    [ ${#extra[@]} -eq 0 ] || die "多余的参数: ${extra[*]}"
+    port=$(free_port "$port")
+    need_docker
+    say "回放: $f"
+    say "端口: $port"
+    ( sleep 4; command -v xdg-open >/dev/null && xdg-open "http://localhost:$port" >/dev/null 2>&1 || true ) &
+    exec "$RUN" --view "$f" --image "$IMAGE" --port "$port"
+    ;;
+
+  validate|bench)
+    m=${1:?用法: boxing $cmd <model.onnx>}; shift || true
+    [ -f "$m" ] || die "找不到模型: $m"
+    m=$(realpath -e -- "$m")
+    has_out=0; for a in "$@"; do [ "$a" = "--output" ] && has_out=1; done
+    out="results/validation-$TS.json"
+    [ "$cmd" = bench ] && out="results/benchmark-$TS.json"
+    need_docker
+    cd "$REPO" || die "找不到仓库 $REPO"
+    args=(--validate "$m" --image "$IMAGE")
+    [ "$cmd" = bench ] && args+=(--benchmark)
+    [ $has_out -eq 1 ] || args+=(--output "$out")
+    say "验证: $m"
+    "$RUN" "${args[@]}" "$@"
+    rc=$?
+    [ $rc -eq 0 ] && [ $has_out -eq 0 ] && [ -f "$REPO/$out" ] && say "结果: $out"
+    exit $rc
+    ;;
+
+  match)
+    red=${1:?用法: boxing match <red.onnx> [blue.onnx]}; shift || true
+    blue=$red
+    if [ $# -gt 0 ] && [ -f "$1" ]; then blue=$1; shift; fi
+    [ -f "$red" ] || die "找不到红方模型: $red"
+    [ -f "$blue" ] || die "找不到蓝方模型: $blue"
+    red=$(realpath -e -- "$red"); blue=$(realpath -e -- "$blue")
+    has_out=0; for a in "$@"; do [ "$a" = "--output" ] && has_out=1; done
+    out="results/match-$TS"
+    need_docker
+    cd "$REPO" || die "找不到仓库 $REPO"
+    args=(--match "$red" "$blue" --image "$IMAGE")
+    [ $has_out -eq 1 ] || args+=(--output "$out")
+    say "对战: 红=$(basename "$red")  蓝=$(basename "$blue")"
+    say "预计 2-4 分钟，跑完用: boxing watch"
+    "$RUN" "${args[@]}" "$@"
+    rc=$?
+    if [ $rc -eq 0 ] && [ $has_out -eq 0 ]; then
+      say "完成，结果在 $out"
+      ls -lh "$REPO/$out" 2>/dev/null | tail -3
+    fi
+    exit $rc
+    ;;
+
+  versions)
+    exec "${PY:-python3}" "$ROOT/tools/versions.py" "$@"
+    ;;
+  summary)
+    d=${1:-}
+    if [ -z "$d" ]; then
+      d=$(find "$REPO/results" -maxdepth 2 -name metrics.jsonl -printf '%T@ %h\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+      [ -n "$d" ] || die "没找到训练记录"
+    fi
+    # 兼容：results/xxx 既可能是相对当前目录，也可能是相对 HoloMotion/
+    if [ ! -f "$d/metrics.jsonl" ] && [ -f "$REPO/$d/metrics.jsonl" ]; then d="$REPO/$d"; fi
+    if [ "${2:-}" = "--all" ]; then ALL=1; fi
+    export ALL
+    exec bash "$ROOT/train/summary.sh" "$d"
+    ;;
+
+  train)
+    sub=${1:?用法: boxing train <prepare|prior|sl|rl|export>}; shift || true
+    case "$sub" in
+      prepare) exec bash "$ROOT/train/01_prepare.sh" "$@" ;;
+      prior)   exec bash "$ROOT/train/02_prior.sh" "$@" ;;
+      sl)      exec bash "$ROOT/train/02_sl.sh" "$@" ;;
+      rl)      exec bash "$ROOT/train/03_rl.sh" "$@" ;;
+      export)  exec bash "$ROOT/train/04_export.sh" "$@" ;;
+      *)       die "未知训练步骤: $sub（prepare|prior|sl|rl|export）" ;;
+    esac
+    ;;
+
+  *) usage; exit 2 ;;
+esac

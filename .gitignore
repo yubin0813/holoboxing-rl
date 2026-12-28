@@ -1,0 +1,69 @@
+# 编辑器 / 工具缓存
+.vscode/
+.idea/
+.screenshots/
+*.code-workspace
+
+# Python 环境与缓存
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+venv/
+
+# 凭据与本地配置
+.env
+.env.*
+.git-credentials
+*.pem
+*.key
+
+# 模型权重与导出文件（体积大，按版本另行发布）
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.hbm
+
+# 数据集、回放与轨迹
+*.hdf5
+*.h5
+*.npz
+*.mcap
+*.lmdb
+data/
+datasets/
+outputs/
+
+# 第三方上游代码 / 资源 / 底模（按 README 单独获取）
+HoloMotion/
+HoloMotion_assets/
+models/
+holoboxing-eval-v12-amd64/
+
+# 训练与分析产物
+results/
+analysis/
+.cache/
+.tools/
+.hf/
+.dl/
+build/
+install/
+log/
+*.log
+*.db
+MUJOCO_LOG.TXT
+
+# 归档与离线包
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# 本地备份 / 临时文件
+*.bak
+*.bak*
+*.orig
+*.rej

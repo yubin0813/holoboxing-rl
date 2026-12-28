@@ -1,0 +1,26 @@
+{
+  "_comment": "官方13项 + stall(防不打) + impulse_hit(教打重，已改成官方20ms积分口径)",
+  "action_rate_l2": -0.05,
+  "foot_slip_penalty": -0.05,
+  "facing_reward": 1.2,
+  "vel_reward": 0.5,
+  "strike_reward": 0.3,
+  "active_hit_shaping_reward": {"weight": 1.5, "sigma": 1.0},
+  "terminate_reward": 0.3,
+  "energy_saving_penalty": -1e-5,
+  "offensive_hit_reward_punch": 50.0,
+  "impulse_hit_reward": 150.0,
+  "defensive_hit_penalty_punch": -8.0,
+  "complete_punch_reward": {"weight": 0.05, "min_dist": 0.5, "max_dist": 1.0, "scale": 0.04},
+  "stall_penalty": 1.0,
+
+  "engagement_reward": 0.0,
+  "score_diff": 0.0,
+  "alternating_punch_reward": 0.0,
+  "hand_balance_reward": 0.0,
+  "joint_limit": 0.0,
+  "diag_left": 0.0,
+  "diag_right": 0.0,
+  "diag_l_start": 0.0,
+  "diag_r_start": 0.0
+}

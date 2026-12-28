@@ -1,0 +1,18 @@
+{
+  "pelvis_height_reward": {
+    "weight": 50.0,
+    "target_height_m": 0.30,
+    "sigma_m": 0.30,
+    "soft_floor_m": 0.29,
+    "floor_penalty_coef": 25.0
+  },
+  "stance_width_reward": {
+    "weight": 100.0,
+    "target_width_m": 0.0,
+    "sigma_m": 0.35
+  },
+  "terminate_reward": {
+    "weight": 6000.0,
+    "minimum_height": 0.15
+  }
+}

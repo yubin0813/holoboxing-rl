@@ -1,0 +1,58 @@
+{
+ "_comment": "atk14 原样 + left_hand_shaping 硬门槛 5 N·s（第一段 1 N·s 已把左手叫醒，本版只认过判分线的左手拳）。threshold_ns=5 → 5 N·s 时满额；1-5 N·s 的轻碰一分不给。权重 50 保持不变=只是额外奖金，左手过线本身还会照常拿 impulse/offensive 的钱。 另开 left_contact_diag(0.1) 看左手接触强度、diag_left(1.0) 看左手过线次数；两者都是诊断，钱可以忽略。",
+ "action_rate_l2": -0.05,
+ "foot_slip_penalty": -0.05,
+ "joint_limit": 0.0,
+ "facing_reward": {
+  "weight": 0.2,
+  "sigma": 0.5
+ },
+ "vel_reward": {
+  "weight": 1.5,
+  "sigma": 0.25,
+  "tar_speed": 1.2
+ },
+ "strike_reward": 0.25,
+ "active_hit_shaping_reward": {
+  "weight": 1.5,
+  "sigma": 1.0,
+  "vel_threshold": 0.8
+ },
+ "terminate_reward": {
+  "weight": 3000.0,
+  "minimum_height": 0.3
+ },
+ "energy_saving_penalty": -1e-05,
+ "offensive_hit_reward_punch": 150.0,
+ "impulse_hit_reward": {
+  "weight": 150.0,
+  "threshold_ns": 5.0
+ },
+ "engagement_reward": {
+  "weight": 1.2,
+  "stand_off_m": 1.05,
+  "sigma_m": 0.3
+ },
+ "defensive_hit_penalty_punch": -1.0,
+ "complete_punch_reward": {
+  "weight": 0.8,
+  "min_dist": 0.5,
+  "max_dist": 1.0,
+  "scale": 0.05
+ },
+ "alternating_punch_reward": 5.0,
+ "hand_balance_reward": 2.0,
+ "stall_penalty": 0.0,
+ "score_diff": 0.0,
+ "diag_left": 1.0,
+ "diag_right": 0.0,
+ "diag_l_start": 0.0,
+ "diag_r_start": 0.0,
+ "left_hand_shaping": {
+  "weight": 50.0,
+  "threshold_ns": 5.0,
+  "min_impulse_ns": 5.0,
+  "vel_threshold": 0.5
+ },
+ "left_contact_diag": 0.1
+}
