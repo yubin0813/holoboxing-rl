@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="HoloBoxing 策略链路：观测 → 双分支编码 → 32D latent → 冻结 decoder → 5 点目标 → 冻结下层控制器 → MuJoCo">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="419" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <text x="28" y="42" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Noto Sans CJK SC',sans-serif" font-size="17" font-weight="600" fill="#1f2328">HoloBoxing 策略链路：一个可训练的小策略 + 两层冻结控制器</text>
+  <text x="28" y="66" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#57606a">上层只学 32 维 latent；5 点参考解码与全身运动跟踪都是冻结的，训练信号全部来自奖励设计。</text>
+
+  <!-- 1 观测 -->
+  <rect x="20" y="96" width="118" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.4"/>
+  <text x="79" y="124" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">观测 obs</text>
+  <text x="79" y="144" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">1097 维</text>
+  <text x="79" y="161" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">本体+对手+时钟</text>
+
+  <!-- 2 双分支 -->
+  <rect x="180" y="96" width="130" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.4"/>
+  <text x="245" y="124" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">task_policy</text>
+  <text x="245" y="143" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">MLP 256→128→32</text>
+  <text x="245" y="160" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">当前任务特征</text>
+
+  <rect x="180" y="208" width="130" height="70" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.4"/>
+  <text x="245" y="234" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">prior</text>
+  <text x="245" y="252" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">MLP 1080→…→32</text>
+  <text x="245" y="268" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">历史动作先验</text>
+
+  <!-- 2.5 latent -->
+  <rect x="352" y="96" width="108" height="76" rx="8" fill="#fff8c5" stroke="#bf8700" stroke-width="1.4"/>
+  <text x="406" y="124" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">latent 32D</text>
+  <text x="406" y="143" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">两分支相加</text>
+  <text x="406" y="159" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">+ L2 归一化</text>
+
+  <!-- 3 decoder frozen -->
+  <rect x="502" y="96" width="142" height="76" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="573" y="122" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">🔒 5 点 decoder</text>
+  <text x="573" y="141" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">冻结，随 ckpt 一起导出</text>
+  <text x="573" y="158" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">(108+32)→225</text>
+
+  <!-- 4 225 targets -->
+  <rect x="686" y="96" width="140" height="76" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.4"/>
+  <text x="756" y="120" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">物理目标 225 维</text>
+  <text x="756" y="139" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">骨盆 / 双腕 yaw / 双脚</text>
+  <text x="756" y="155" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">× 5 帧 × (位置3 + 旋转6)</text>
+
+  <!-- 5 lower controller -->
+  <rect x="862" y="96" width="150" height="76" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="937" y="122" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">🔒 HoloMotion V2</text>
+  <text x="937" y="141" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">冻结跟踪 ONNX（1.6 GB）</text>
+  <text x="937" y="158" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">5 点 → 关节目标</text>
+
+  <!-- 6 env -->
+  <rect x="1046" y="96" width="118" height="76" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.4"/>
+  <text x="1105" y="120" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="600" fill="#1f2328">MuJoCo Warp</text>
+  <text x="1105" y="139" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">900 环境并行走</text>
+  <text x="1105" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57606a">只 KO 才扣分</text>
+
+  <!-- arrows -->
+  <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)" fill="none">
+    <line x1="138" y1="134" x2="176" y2="134"/>
+    <line x1="310" y1="128" x2="348" y2="128"/>
+    <line x1="460" y1="134" x2="498" y2="134"/>
+    <line x1="644" y1="134" x2="682" y2="134"/>
+    <line x1="826" y1="134" x2="858" y2="134"/>
+    <line x1="1012" y1="134" x2="1042" y2="134"/>
+  </g>
+  <g stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)" fill="none">
+    <line x1="245" y1="208" x2="245" y2="176"/>
+  </g>
+
+  <!-- PPO feedback -->
+  <path d="M 1105 172 L 1105 330 L 245 330 L 245 282" fill="none" stroke="#1a7f37" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+  <rect x="600" y="314" width="150" height="30" rx="15" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="675" y="334" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#1a7f37">PPO 更新（奖励驱动）</text>
+
+  <!-- legend -->
+  <g font-family="sans-serif" font-size="11">
+    <rect x="28" y="372" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="50" y="384" fill="#57606a">可训练（上层策略）</text>
+    <rect x="196" y="372" width="14" height="14" rx="3" fill="#fff8c5" stroke="#bf8700"/>
+    <text x="218" y="384" fill="#57606a">32 维动作表征</text>
+    <rect x="336" y="372" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#8c959f" stroke-dasharray="4 3"/>
+    <text x="358" y="384" fill="#57606a">冻结模块</text>
+    <rect x="448" y="372" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="470" y="384" fill="#57606a">物理目标 / 仿真环境</text>
+  </g>
+</svg>
